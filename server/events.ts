@@ -78,7 +78,9 @@ export function eventRoutes(db: DatabaseSync, now: Clock) {
   router.delete('/:id', adminOnly, (req, res) => {
     const id = String(req.params.id);
     activeEvent(db, id);
-    db.prepare('UPDATE events SET archived=1 WHERE id=?').run(id);
+    const removed = db.prepare(`UPDATE events SET archived=1 WHERE id=? AND archived=0
+      AND NOT EXISTS (SELECT 1 FROM bookings WHERE event_id=? AND status='confirmed')`).run(id,id);
+    if (!removed.changes) throw new ApiError(409, 'This event has confirmed tickets and cannot be deleted.');
     res.sendStatus(204);
   });
   return router;

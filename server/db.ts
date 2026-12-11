@@ -22,6 +22,26 @@ export function openDatabase(path: string) {
       seats INTEGER NOT NULL CHECK(seats >= 0), version INTEGER NOT NULL DEFAULT 1, archived INTEGER NOT NULL DEFAULT 0
     );
     CREATE INDEX IF NOT EXISTS programme ON events(archived, starts_at);
+    CREATE TABLE IF NOT EXISTS bookings (
+      id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), event_id INTEGER NOT NULL REFERENCES events(id),
+      tickets INTEGER NOT NULL CHECK(tickets >= 1), unit_cents INTEGER NOT NULL, total_cents INTEGER NOT NULL,
+      booked_at INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'confirmed' CHECK(status IN ('confirmed','cancelled'))
+    );
+    CREATE INDEX IF NOT EXISTS customer_receipts ON bookings(user_id,booked_at);
+    CREATE INDEX IF NOT EXISTS event_sales ON bookings(event_id,status);
   `);
   return db;
+}
+
+// Take the write lock before reading inventory. A second connection waits for the whole sale.
+export function transaction<T>(db: DatabaseSync, work: () => T): T {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const value = work();
+    db.exec('COMMIT');
+    return value;
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
 }

@@ -2,6 +2,7 @@ import express from 'express';
 import type { DatabaseSync } from 'node:sqlite';
 import { authenticate, authRoutes } from './auth.ts';
 import { eventRoutes } from './events.ts';
+import { bookingRoutes } from './bookings.ts';
 import { handleError } from './http.ts';
 
 export function createApp(db: DatabaseSync, now = Date.now) {
@@ -9,7 +10,9 @@ export function createApp(db: DatabaseSync, now = Date.now) {
   app.disable('x-powered-by');
   app.use('/api', express.json({ limit: '32kb' }), (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   app.use('/api/auth', authRoutes(db, now));
-  app.use('/api/events', authenticate(db, now), eventRoutes(db, now));
+  app.use('/api', authenticate(db, now));
+  app.use('/api/events', eventRoutes(db, now));
+  app.use('/api', bookingRoutes(db, now));
   app.use('/api', (_req, res) => { res.status(404).json({ error: 'Unknown API route.' }); });
   app.use(handleError);
   return app;
