@@ -62,6 +62,7 @@ export function eventRoutes(db: DatabaseSync, now: Clock) {
     const current = activeEvent(db, id);
     ensureCodeFree(db, e.code, id);
     const version = req.body.version ?? current.version;
+    if (!Number.isSafeInteger(version) || version < 1) throw new ApiError(400, 'Version must be a positive integer.');
     const row = db.prepare(`UPDATE events SET code=?,name=?,venue=?,category=?,starts_at=?,price_cents=?,seats=?,version=version+1
       WHERE id=? AND version=? AND archived=0 RETURNING *`).get(e.code,e.name,e.venue,e.category,e.starts,e.price,e.seats,id,version);
     if (!row) throw new ApiError(409, 'Inventory changed. Reopen the editor to load the latest seats.');
