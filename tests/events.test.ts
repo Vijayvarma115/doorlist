@@ -57,3 +57,15 @@ test('invalid event, money and inventory values have actionable errors', async t
   for (const seats of [0,-1,0.3,'2']) assert.equal((await request('POST', '/events/' + body.id + '/add-seats', { seats }, admin)).status, 400);
   assert.equal((await request('GET','/events',undefined,admin)).body[0].seats, 3);
 });
+
+test('malformed edit versions and impossible dates return clear client errors', async t => {
+  const { account, request } = await fixture(t);
+  const admin = await account('editor@example.test',true);
+  const e = (await request('POST','/events',concert,admin)).body;
+  for (const version of [{},-1,'1']) {
+    const result = await request('PUT','/events/'+e.id,{...concert,version},admin);
+    assert.equal(result.status,400);
+  }
+  for (const startsAt of ['2030-02-30T12:00:00Z','2030-01-06T12:00:00'])
+    assert.equal((await request('PUT','/events/'+e.id,{...concert,startsAt},admin)).status,400);
+});
