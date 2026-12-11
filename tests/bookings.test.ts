@@ -85,3 +85,13 @@ test('stale organiser edits cannot overwrite seats sold since the form opened', 
   assert.equal((await f.request('PUT',f.path,{...original, name:'New title'},f.admin)).status, 409);
   assert.equal(await f.available(), 1);
 });
+
+test('a retried confirmation returns the original ticket, and a changed request conflicts', async t => {
+  const f = await boxOffice(t);
+  const send = (tickets: number) => f.request('POST',f.path + '/book',{tickets},f.fan,{'Idempotency-Key':'one-click'});
+  const first = await send(1), retry = await send(1);
+  assert.equal(first.status,201); assert.equal(retry.status,200);
+  assert.equal(first.body.id,retry.body.id);
+  assert.equal((await send(2)).status,409);
+  assert.equal(await f.available(),2);
+});

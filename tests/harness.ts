@@ -19,10 +19,10 @@ export async function fixture(t: TestContext) {
     db.close();
     rmSync(directory, { recursive: true, force: true });
   });
-  async function request(method: string, path: string, body?: unknown, token?: string) {
+  async function request(method: string, path: string, body?: unknown, token?: string, headers = {}) {
     const res = await fetch(url + '/api' + path, {
       method,
-      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...headers },
       body: body === undefined ? undefined : JSON.stringify(body)
     });
     return { status: res.status, body: res.status === 204 ? null : await res.json() };
