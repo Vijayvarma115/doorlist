@@ -1,0 +1,57 @@
+
+> doorlist@1.0.0 test:coverage
+> node --experimental-test-coverage --test-coverage-include=server/*.ts --test tests/*.test.ts
+
+(node:8840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a receipt-write failure rolls back the seat movement (382.7124ms)
+✔ two independent Node processes sharing one SQLite file cannot sell the final seat twice (1718.8491ms)
+(node:27236) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ register, sign back in, and access the protected account route (558.3947ms)
+✔ bad credentials, invalid account fields, missing and expired tokens are rejected (298.1344ms)
+(node:13852) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a confirmed booking records the purchase price, owner, time and quantity on disk (535.1933ms)
+✔ invalid counts, sold-out events and bookings at start time never consume inventory (379.6713ms)
+✔ only the owner can cancel, exactly once, before the event starts (329.6897ms)
+✔ event deletion protects confirmed tickets and preserves cancelled receipts (304.184ms)
+✔ concurrent last-seat requests yield one ticket and one conflict (325.5744ms)
+✔ stale organiser edits cannot overwrite seats sold since the form opened (309.6896ms)
+✔ a retried confirmation returns the original ticket, and a changed request conflicts (304.9973ms)
+(node:12236) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ organisers can manage past performances outside the public programme (488.8097ms)
+✔ a price change after opening checkout requires fresh consent (203.4407ms)
+(node:26716) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the catalogue requires login and only organisers can change it (403.7854ms)
+✔ event codes are unique on create and update, and can be kept on an edit (260.0679ms)
+✔ search combines literal text, category, inclusive date and price bounds; catalogue is upcoming and chronological (246.6909ms)
+✔ invalid event, money and inventory values have actionable errors (219.3601ms)
+✔ malformed edit versions and impossible dates return clear client errors (169.6464ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3556.0045
+ℹ start of coverage report
+ℹ ---------------------------------------------------------------
+ℹ file           | line % | branch % | funcs % | uncovered lines
+ℹ ---------------------------------------------------------------
+ℹ server         |        |          |         | 
+ℹ  app.ts        |  96.97 |   100.00 |   75.00 | 29
+ℹ  auth.ts       |  97.83 |    80.00 |   90.91 | 88-89
+ℹ  bookings.ts   | 100.00 |    93.10 |  100.00 | 
+ℹ  catalogue.ts  | 100.00 |    94.74 |  100.00 | 
+ℹ  db.ts         | 100.00 |   100.00 |  100.00 | 
+ℹ  events.ts     | 100.00 |    86.96 |  100.00 | 
+ℹ  http.ts       |  76.92 |    57.14 |  100.00 | 17-19 21-23
+ℹ  validation.ts | 100.00 |   100.00 |  100.00 | 
+ℹ ---------------------------------------------------------------
+ℹ all files      |  98.25 |    89.73 |   95.56 | 
+ℹ ---------------------------------------------------------------
+ℹ end of coverage report

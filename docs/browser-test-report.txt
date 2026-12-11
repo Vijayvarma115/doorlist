@@ -1,0 +1,13 @@
+
+> doorlist@1.0.0 test:browser
+> playwright test
+
+Added 6 sample events.
+
+Running 3 tests using 1 worker
+
+  ok 1 browser-tests\flows.spec.mjs:17:1 › attendee registers, filters, books two seats, signs back in and cancels (5.1s)
+  ok 2 browser-tests\flows.spec.mjs:59:1 › organiser creates, edits, adds inventory and deletes an event (2.7s)
+  ok 3 browser-tests\flows.spec.mjs:98:1 › mobile programme and checkout fit a narrow viewport (1.8s)
+
+  3 passed (16.8s)
