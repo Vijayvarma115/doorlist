@@ -6,7 +6,7 @@ test('organisers can manage past performances outside the public programme', asy
   const f = await fixture(t);
   const fan = await f.account(), admin = await f.account('owner@example.test',true);
   await f.request('POST','/events',concert,admin);
-  f.advance('2030-02-01T10:00:00Z');
+  f.advance('2030-01-07T10:00:00Z');
   assert.equal((await f.request('GET','/admin/events',undefined,fan)).status,403);
   const list = await f.request('GET','/admin/events',undefined,admin);
   assert.equal(list.status,200); assert.equal(list.body[0].code,concert.code);

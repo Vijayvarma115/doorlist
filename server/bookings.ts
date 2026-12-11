@@ -3,7 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { Clock } from './auth.ts';
 import { activeEvent } from './events.ts';
 import { ApiError } from './http.ts';
-import { integer } from './validation.ts';
+import { cents, integer } from './validation.ts';
 import { transaction } from './db.ts';
 
 const receipts = `SELECT b.*, e.code, e.name, e.venue, e.category, e.starts_at FROM bookings b JOIN events e ON b.event_id=e.id`;
@@ -36,6 +36,8 @@ export function bookingRoutes(db: DatabaseSync, now: Clock) {
       const timestamp = now();
       const event = activeEvent(db, String(req.params.id));
       if (Number(event.starts_at) <= timestamp) throw new ApiError(409, 'This event has already started.');
+      if (req.body.expectedPrice !== undefined && cents(req.body.expectedPrice) !== event.price_cents)
+        throw new ApiError(409, 'The price has changed. Reopen checkout to review the new price.');
       if (Number(event.seats) < tickets) throw new ApiError(409, 'There are only ' + event.seats + ' seats available.');
       db.prepare('UPDATE events SET seats=seats-?, version=version+1 WHERE id=?').run(tickets,event.id);
       const sale = db.prepare(`INSERT INTO bookings(user_id,event_id,tickets,unit_cents,total_cents,booked_at)
