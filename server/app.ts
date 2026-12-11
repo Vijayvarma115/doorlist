@@ -1,0 +1,14 @@
+import express from 'express';
+import type { DatabaseSync } from 'node:sqlite';
+import { authRoutes } from './auth.ts';
+import { handleError } from './http.ts';
+
+export function createApp(db: DatabaseSync, now = Date.now) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use('/api', express.json({ limit: '32kb' }), (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+  app.use('/api/auth', authRoutes(db, now));
+  app.use('/api', (_req, res) => { res.status(404).json({ error: 'Unknown API route.' }); });
+  app.use(handleError);
+  return app;
+}
