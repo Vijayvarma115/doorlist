@@ -16,6 +16,12 @@ export function openDatabase(path: string) {
     CREATE TABLE IF NOT EXISTS sessions (
       digest TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), expires_at INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS events (
+      id INTEGER PRIMARY KEY, code TEXT UNIQUE NOT NULL, name TEXT NOT NULL, venue TEXT NOT NULL,
+      category TEXT NOT NULL, starts_at INTEGER NOT NULL, price_cents INTEGER NOT NULL CHECK(price_cents >= 0),
+      seats INTEGER NOT NULL CHECK(seats >= 0), version INTEGER NOT NULL DEFAULT 1, archived INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE INDEX IF NOT EXISTS programme ON events(archived, starts_at);
   `);
   return db;
 }
