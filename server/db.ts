@@ -29,6 +29,10 @@ export function openDatabase(path: string) {
     );
     CREATE INDEX IF NOT EXISTS customer_receipts ON bookings(user_id,booked_at);
     CREATE INDEX IF NOT EXISTS event_sales ON bookings(event_id,status);
+    CREATE TABLE IF NOT EXISTS booking_requests (
+      user_id INTEGER NOT NULL REFERENCES users(id), request_key TEXT NOT NULL,
+      booking_id INTEGER NOT NULL REFERENCES bookings(id), PRIMARY KEY(user_id, request_key)
+    );
   `);
   return db;
 }

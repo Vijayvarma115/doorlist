@@ -21,7 +21,18 @@ export function bookingRoutes(db: DatabaseSync, now: Clock) {
   const router = Router();
   router.post('/events/:id/book', (req, res) => {
     const tickets = integer(req.body?.tickets, 'Tickets');
+    const key = req.get('Idempotency-Key');
+    if (key !== undefined && !/^[a-zA-Z0-9_-]{1,100}$/.test(key)) throw new ApiError(400, 'Invalid booking request key.');
     const result = transaction(db, () => {
+      if (key) {
+        const prior = db.prepare(receipts + ` JOIN booking_requests r ON r.booking_id=b.id
+          WHERE r.user_id=? AND r.request_key=?`).get(res.locals.user.id,key);
+        if (prior) {
+          if (String(prior.event_id) !== req.params.id || prior.tickets !== tickets)
+            throw new ApiError(409, 'This request key was already used for a different booking.');
+          return { status: 200, booking: receipt(prior) };
+        }
+      }
       const timestamp = now();
       const event = activeEvent(db, String(req.params.id));
       if (Number(event.starts_at) <= timestamp) throw new ApiError(409, 'This event has already started.');
@@ -29,9 +40,10 @@ export function bookingRoutes(db: DatabaseSync, now: Clock) {
       db.prepare('UPDATE events SET seats=seats-?, version=version+1 WHERE id=?').run(tickets,event.id);
       const sale = db.prepare(`INSERT INTO bookings(user_id,event_id,tickets,unit_cents,total_cents,booked_at)
         VALUES (?,?,?,?,?,?)`).run(res.locals.user.id,event.id,tickets,event.price_cents,Number(event.price_cents)*tickets,timestamp);
-      return receipt(db.prepare(receipts + ' WHERE b.id=?').get(sale.lastInsertRowid)!);
+      if (key) db.prepare('INSERT INTO booking_requests VALUES (?,?,?)').run(res.locals.user.id,key,sale.lastInsertRowid);
+      return { status: 201, booking: receipt(db.prepare(receipts + ' WHERE b.id=?').get(sale.lastInsertRowid)!) };
     });
-    res.status(201).json(result);
+    res.status(result.status).json(result.booking);
   });
   router.get('/bookings/me', (_req, res) => {
     res.json(db.prepare(receipts + ' WHERE b.user_id=? ORDER BY b.booked_at DESC,b.id DESC').all(res.locals.user.id).map(receipt));
