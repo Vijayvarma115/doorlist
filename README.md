@@ -128,5 +128,3 @@ OpenAI Codex read the assessment with the applicant's direction to build a disti
 The workflow started with failing HTTP tests for authentication, followed by separate failing tests for events and bookings. Later tests exposed a duplicate purchase on retry and a malformed edit version that returned HTTP 500. The fixes can be followed in the commits. Browser checks also caught a test that asserted against programme cards before navigation to the ticket wallet had finished.
 
 AI made it practical to try failure cases during this build, including a deliberately interrupted receipt write and two processes competing for inventory. Both cases have executable checks. Personal reflections and claims about what the applicant independently wrote or learned belong to the applicant.
-
-The complete session export is pending the applicant's private submission preparation. [Chat-history handoff](prompts/README.md)
